@@ -86,4 +86,5 @@ require __DIR__.'/label.php';
 require __DIR__.'/button.php';
 require __DIR__.'/input.php';
 require __DIR__.'/textarea.php';
+require __DIR__.'/checkbox.php';
 echo 'PASS '.$checks." PHP checks\n";

@@ -30,7 +30,7 @@ The order follows dependencies: Select comes before SelectMenu, and DatePicker a
 | 2 | Button | Implemented | Disabled state, icon/text slots, accessible action semantics; [example](examples/button.php) |
 | 3 | Input | Implemented | Declared input options, read-only/disabled state, PHP validators; [example](examples/input.php) |
 | 4 | TextArea | Implemented | Multiline text, length bounds, read-only/disabled state; [example](examples/textarea.php) |
-| 5 | Checkbox | Existing; upgrade planned | Clear checked/unchecked contract, disabled state, associated label |
+| 5 | Checkbox | Implemented | Canonical checked/unchecked state, disabled guard, native Label association; [example](examples/checkbox.php) |
 | 6 | RadioButton | Planned | Group identity, allowed option values, one accepted selection |
 | 7 | Select | Planned | Native single/multiple choice, stable option keys, server-validated selection |
 | 8 | ProgressBar | Planned | Determinate/indeterminate progress and accessible status |

@@ -92,3 +92,21 @@ $notes->addEnterListener($controller);
 Typing sends the usual debounced `onChange` event. Enter inserts a newline. Ctrl+Enter or Command+Enter flushes pending typing and invokes `onEnter` immediately. Browser line endings are normalized to LF before length checks and Input validators run. Length errors keep the previous accepted value, skip listeners, and use the same accessible error attributes as Input. Programmatic assignments do not run validation.
 
 Text is always escaped, including closing textarea tags; `Html::raw()` is not supported as a value. An initial newline is preserved when the browser parses the element. Text, bounds, validators, and lock states survive session restoration. Read-only controls remain focusable; disabled controls are skipped by Tab. Both reject crafted events in PHP. See the [notes example](../examples/textarea.php).
+
+## Checkbox
+
+`new Checkbox($title = '')` creates a native checkbox. `checked` is a boolean, initially false. Assigning it queues a refresh without calling listeners. The compatible `value` property always reads as `'1'` when checked and `''` when unchecked. Assignments accept true, false, integer 1 or 0, `'1'`, or `''`; other values throw InvalidArgumentException and leave the state unchanged. Use `checked` for new application code.
+
+```php
+$updates = new \HIEQueryUI\Checkbox('Receive updates');
+$updates->checked = true;
+$updates->addClickListener($controller);
+$container->add(new \HIEQueryUI\Label('Receive updates', $updates));
+$container->add($updates);
+```
+
+Add both the Label and Checkbox to the container. Clicking the label or pressing Space toggles the native control. Its root ID remains the input ID, preserving focus across updates. `title` supplies the escaped accessible name; `ariaLabel` can override it. Use matching visible label text. Button icon and style slots are not rendered by Checkbox.
+
+The browser sends `onClick` with `'1'` or `''` after a toggle. PHP accepts only those two strings before calling registered listeners, which can read `checked`. Other payloads leave state unchanged, skip listeners, and return the accepted checkbox markup. Disabled controls reject events before changing state; PHP can still assign their state. State, label references and listeners survive session restoration. Register an onClick listener to receive browser toggles.
+
+The [standalone example](../examples/checkbox.php) has two independent choices, a separate enable/disable action, and a PHP action that clears both choices.

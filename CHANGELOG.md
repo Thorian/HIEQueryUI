@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Checkbox now exposes boolean checked state, validates toggle values in PHP, and includes an example with associated labels.
+
 - Add TextArea with multiline editing, PHP length checks, existing Input validators, and read-only/disabled states. Enter inserts a line; Ctrl+Enter or Command+Enter invokes the Enter listener.
 
 - Add Input options, read-only and disabled states, and PHP validation before callbacks. Invalid values restore the accepted value with an accessible error description.
