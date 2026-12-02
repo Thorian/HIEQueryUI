@@ -36,6 +36,12 @@ async function test() {
     const second = eventcall('a', 'onChange'); await Promise.all([first, second]);
     assert.equal(Base64.decode(requests.at(-2).request.body.get('data')), value); count++;
     assert.equal(Base64.decode(requests.at(-1).request.body.get('data')), 'second'); count++;
+    const supplied = eventcall('a', 'onChange', 'ship');
+    elements.get('a').value = 'changed';
+    await supplied;
+    assert.equal(Base64.decode(requests.at(-1).request.body.get('data')), 'ship'); count++;
+    await eventcall('a', 'onChange', '');
+    assert.equal(Base64.decode(requests.at(-1).request.body.get('data')), ''); count++;
     const original = elements.get('a');
     original.id = 'a'; original.selectionStart = 1; original.selectionEnd = 2; original.selectionDirection = 'forward';
     document.activeElement = original;

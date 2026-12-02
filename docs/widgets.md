@@ -110,3 +110,27 @@ Add both the Label and Checkbox to the container. Clicking the label or pressing
 The browser sends `onClick` with `'1'` or `''` after a toggle. PHP accepts only those two strings before calling registered listeners, which can read `checked`. Other payloads leave state unchanged, skip listeners, and return the accepted checkbox markup. Disabled controls reject events before changing state; PHP can still assign their state. State, label references and listeners survive session restoration. Register an onClick listener to receive browser toggles.
 
 The [standalone example](../examples/checkbox.php) has two independent choices, a separate enable/disable action, and a PHP action that clears both choices.
+
+## RadioButton
+
+`new RadioButton(string $title = '', array $options = [])` represents one group of mutually exclusive native radio choices. Each widget has its own group identity, so two groups can use the same option keys without affecting each other. The title supplies the group's accessible name. Each option has a visible native label.
+
+```php
+$delivery = new \HIEQueryUI\RadioButton('Delivery', [
+    'pickup' => 'Pick up',
+    'ship' => 'Ship',
+]);
+$delivery->value = 'pickup';
+$delivery->addChangeListener($controller);
+$container->add($delivery);
+```
+
+Options map nonempty UTF-8 keys to UTF-8 text labels. Integer array keys become string values in the browser; assign `'0'` to select key 0. Labels, keys, title and classes are escaped; trusted HTML is not supported. `value` is a string option key, or `''` for no selection. Unknown keys and nonstring assignments throw InvalidArgumentException without changing state.
+
+`setOptions(array $options)` or assignment to `options` replaces the allowed choices. Invalid options leave the previous list intact. A retained selected key stays selected; removing it clears the selection. An empty list is allowed. Option IDs are stable for retained keys, preserving focus when the group is rendered again.
+
+Register an `onChange` listener to receive native label clicks, Space and arrow-key selections. PHP accepts only a key currently in the group's options. Empty, unknown or malformed browser values leave the last accepted selection intact, skip listeners and return the accepted markup. Applications can clear a selection by assigning `''` in PHP. Programmatic changes do not invoke listeners.
+
+`disabled` defaults to false. When true, every choice is natively disabled and PHP rejects events before changing state. Options, selection, IDs and listeners survive session restoration. Native radio keys provide keyboard navigation within the group; Tab moves between groups and other controls. There is no read-only mode or built-in required-selection rule. Application listeners supply additional rules.
+
+The [standalone example](../examples/radio.php) shows delivery and payment groups, a delivery lock, and a PHP action that clears delivery while preserving payment.

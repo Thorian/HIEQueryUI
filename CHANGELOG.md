@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add RadioButton groups with native keyboard selection, PHP option checks, disabled state and a standalone example.
+
 - Checkbox now exposes boolean checked state, validates toggle values in PHP, and includes an example with associated labels.
 
 - Add TextArea with multiline editing, PHP length checks, existing Input validators, and read-only/disabled states. Enter inserts a line; Ctrl+Enter or Command+Enter invokes the Enter listener.

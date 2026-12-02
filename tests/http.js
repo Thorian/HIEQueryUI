@@ -151,6 +151,27 @@ async function post(route, info, event = 'onClick', overrides = {}) {
     assert.equal((await choicePost('1')).status, 200); checks++;
     assert.equal((await post('/examples/checkbox.php', {config: choiceConfig, source: choiceButtons[1]})).status, 200); checks++;
     assert.match((await get('/examples/checkbox.php')).text, /Updates: no; receipts: no/); checks++;
+    const radios = await get('/examples/radio.php');
+    assert.equal(radios.response.status, 200); checks++;
+    const radioConfig = JSON.parse(radios.text.match(/id="hiequeryui-config">(.*?)<\/script>/s)[1]);
+    const groupIds = [...radios.text.matchAll(/<div id="([^"]+)" role="radiogroup"/g)].map(match => match[1]);
+    const radioButtons = [...radios.text.matchAll(/<button type="button" id="([^"]+)"/g)].map(match => match[1]);
+    assert.equal(groupIds.length, 2); checks++;
+    const radioPost = value => post('/examples/radio.php', {config: radioConfig, source: groupIds[0]}, 'onChange', {data: Buffer.from(value).toString('base64')});
+    assert.equal((await radioPost('ship')).status, 200); checks++;
+    assert.match((await get('/examples/radio.php')).text, /Delivery: ship; payment: card/); checks++;
+    for (const value of ['', 'cash', 'forged']) {
+        const rejectedRadio = await radioPost(value);
+        assert.equal(rejectedRadio.status, 200); checks++;
+        assert.match(Buffer.from(JSON.parse(rejectedRadio.text)[0][groupIds[0]], 'base64').toString(), / checked/); checks++;
+    }
+    assert.equal((await post('/examples/radio.php', {config: radioConfig, source: radioButtons[0]})).status, 200); checks++;
+    assert.equal((await radioPost('pickup')).status, 400); checks++;
+    assert.match((await get('/examples/radio.php')).text, /Delivery: ship; payment: card/); checks++;
+    assert.equal((await post('/examples/radio.php', {config: radioConfig, source: radioButtons[0]})).status, 200); checks++;
+    assert.equal((await radioPost('pickup')).status, 200); checks++;
+    assert.equal((await post('/examples/radio.php', {config: radioConfig, source: radioButtons[1]})).status, 200); checks++;
+    assert.match((await get('/examples/radio.php')).text, /Delivery: none; payment: card/); checks++;
     cookie = '';
     await get('/examples/index.php');
     assert.equal((await post('/examples/index.php', info)).status, 403); checks++;

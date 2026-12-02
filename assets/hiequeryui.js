@@ -65,11 +65,11 @@
         document.dispatchEvent(new CustomEvent('hiequeryui:updated'));
     }
 
-    window.eventcall = (source, action) => {
+    window.eventcall = (source, action, suppliedValue) => {
         const element = document.getElementById(source);
         if (!element) return Promise.resolve();
         // Capture at click/typing time, before an earlier request can replace the element.
-        const value = element.type === 'checkbox' ? (element.checked ? '1' : '') : String(element.value ?? '');
+        const value = suppliedValue !== undefined ? String(suppliedValue) : (element.type === 'checkbox' ? (element.checked ? '1' : '') : String(element.value ?? ''));
         pending = pending.then(() => send(source, action, value)).catch(report);
         return pending;
     };

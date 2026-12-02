@@ -1,0 +1,48 @@
+<?php
+use HIEQueryUI\{RadioButton, Widget, HIEQueryUI};
+$radio = new RadioButton('Delivery <&', array('a"' => "Pick <up> \u{1F99E}", 0 => 'Zero'));
+check($radio->value === '' && !$radio->disabled, 'radio group starts without a selection');
+$html = $radio->show();
+check(str_contains($html, 'role="radiogroup"') && str_contains($html, 'aria-label="Delivery &lt;&amp;"'), 'radio group accessible name escaped');
+check(str_contains($html, 'value="a&quot;"') && str_contains($html, "Pick &lt;up&gt; \u{1F99E}"), 'radio keys and labels escaped with Unicode intact');
+$radio->value = '0';
+check(substr_count($radio->show(), ' checked') === 1, 'numeric string option selects exactly one choice');
+check(fails(fn() => $radio->value = 'missing') && $radio->value === '0', 'unknown programmatic selection rejected');
+check(fails(fn() => $radio->value = 0) && $radio->value === '0', 'selection requires a string');
+check(fails(fn() => $radio->setOptions(array('' => 'Empty'))) && count($radio->options) === 2, 'empty option key rejected atomically');
+check(fails(fn() => $radio->options = array('x' => array())) && count($radio->options) === 2, 'nontext label rejected atomically');
+check(fails(fn() => $radio->setOptions(array("\xFF" => 'Bad'))), 'invalid UTF-8 key rejected');
+check(fails(fn() => $radio->setOptions(array("\xC3" => "\xA9"))), 'key and label must each be valid UTF-8');
+$radio->setOptions(array('new' => 'New'));
+check($radio->value === '' && isset(Widget::$changed[$radio->getId()]), 'removing selected option clears selection and queues render');
+$radio->value = 'new'; $radio->options = array('new' => 'Renamed');
+check($radio->value === 'new', 'retained option preserves accepted selection');
+$radio->value = ''; check(!str_contains($radio->show(), ' checked'), 'PHP can clear selection');
+$radio->options = array(); check(!str_contains($radio->show(), 'type="radio"'), 'empty group renders without options');
+require_once dirname(__DIR__).'/examples/RadioButtonDemo.php';
+$radioApp = unserialize(serialize(new HIEQueryUI(new \HIEQueryUI\Examples\RadioButtonDemo(), 'ajax')));
+$demo = $radioApp->entrypoint; $demo->show();
+check($demo->payment->value === 'card' && $demo->delivery->value === '', 'radio state survives session restoration');
+check($demo->delivery->getId() !== $demo->payment->getId(), 'group identities remain independent');
+[$status] = request($radioApp, $demo->delivery->getId(), 'onChange', 'ship');
+check($status === 200 && $demo->delivery->value === 'ship' && $demo->status->text === 'Delivery: ship; payment: card', 'restored listener receives allowed selection');
+foreach (array('', 'cash', 'forged', "\xFF") as $bad) {
+    [$status, $body] = request($radioApp, $demo->delivery->getId(), 'onChange', $bad);
+    check($status === 200 && $demo->delivery->value === 'ship' && $demo->status->text === 'Delivery: ship; payment: card' && isset(json_decode($body, true)[0][$demo->delivery->getId()]), 'invalid browser selection restores state without callback');
+}
+request($radioApp, $demo->toggle->getId(), 'onClick');
+[$status] = request($radioApp, $demo->delivery->getId(), 'onChange', 'pickup');
+check($status === 400 && $demo->delivery->value === 'ship' && substr_count($demo->delivery->show(), ' disabled') === 2, 'disabled group rejects events and disables every choice');
+check(fails(fn() => $demo->delivery->dispatch('onChange', base64_encode('pickup'))), 'disabled direct dispatch rejected');
+request($radioApp, $demo->toggle->getId(), 'onClick');
+[$status] = request($radioApp, $demo->delivery->getId(), 'onChange', 'pickup');
+check($status === 200 && $demo->delivery->value === 'pickup' && $demo->payment->value === 'card', 'reenabled group changes independently');
+[$status] = request($radioApp, $demo->delivery->getId(), 'onClick', 'ship');
+check($status === 400 && $demo->delivery->value === 'pickup', 'radio group supports change event only');
+request($radioApp, $demo->clear->getId(), 'onClick');
+check($demo->delivery->value === '' && $demo->payment->value === 'card', 'PHP clear action leaves other group unchanged');
+$demo->delivery->setOptions(array('pickup' => 'Collection'));
+$demo->changed();
+$updates = $radioApp->updates();
+check(!Widget::$changed && str_contains(base64_decode($updates[$demo->getId()]), 'Collection'), 'parent render includes new options and drains child update');
+Widget::$changed = array();
